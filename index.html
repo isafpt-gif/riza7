@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Be My Valentine 💖</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  height: 100vh;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #ff5f6d, #ffc371);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  color: white;
+}
+
+/* Card */
+.card {
+  width: 320px;
+  background: rgba(0,0,0,0.25);
+  padding: 30px;
+  border-radius: 20px;
+  text-align: center;
+  position: relative;
+  z-index: 5;
+}
+
+/* Typing animation ONLY before YES */
+.name.typing {
+  font-size: 34px;
+  font-weight: bold;
+  white-space: nowrap;
+  overflow: hidden;
+  border-right: 3px solid white;
+  width: 0;
+  margin-bottom: 10px;
+  animation: typing 2.5s steps(10) forwards,
+             blink 0.7s infinite;
+}
+
+@keyframes typing {
+  to { width: 200px; }
+}
+
+@keyframes blink {
+  50% { border-color: transparent; }
+}
+
+.question {
+  margin: 15px 0 20px;
+  font-size: 20px;
+}
+
+/* Valentine GIF (FIRST PAGE) */
+.first-gif {
+  width: 200px;
+  margin: 10px auto 15px;
+}
+
+/* Buttons */
+.buttons {
+  position: relative;
+  height: 60px;
+  width: 100%;
+}
+
+button {
+  padding: 10px 24px;
+  border-radius: 25px;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+#yes { background: #00ffb3; }
+
+#no {
+  background: #ff4d4d;
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+
+/* Fireworks canvas */
+#fireworks {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Success screen */
+#success {
+  display: none;
+  text-align: center;
+  z-index: 5;
+}
+
+.name.static {
+  font-size: 36px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<!-- FIRST PAGE -->
+<div class="card" id="card">
+  <div class="name typing">Riza 💖</div>
+
+  <!-- ADDED GIF HERE -->
+  <img
+    class="first-gif"
+    src="https://media.tenor.com/3zK7V2C5XxkAAAAi/cutesie.gif"
+    alt="Cute Valentine GIF"
+  >
+
+  <div class="question">Will you be my Valentine?</div>
+
+  <div class="buttons" id="btnArea">
+    <button id="yes">Yes 😍</button>
+    <button id="no">No 🙈</button>
+  </div>
+</div>
+
+<!-- SUCCESS PAGE -->
+<div id="success">
+  <div class="name static">Riza 💕</div>
+  <p style="font-size:20px;">You just made my heart the happiest ❤️</p>
+  <p>With Love, Isaf 💌</p>
+
+  <!-- You can replace this GIF later if you want -->
+  <img src="valentine.gif" width="220" alt="Valentine GIF">
+</div>
+
+<audio id="music">
+  <source src="https://cdn.pixabay.com/audio/2022/10/03/audio_7a6e9d53b2.mp3">
+</audio>
+
+<script>
+/* ===== NO BUTTON (STAYS INSIDE BUTTON AREA) ===== */
+const noBtn = document.getElementById("no");
+const area = document.getElementById("btnArea");
+
+function moveNoButton() {
+  const maxX = area.clientWidth - noBtn.offsetWidth;
+  const maxY = area.clientHeight - noBtn.offsetHeight;
+
+  noBtn.style.left = Math.random() * maxX + "px";
+  noBtn.style.top  = Math.random() * maxY + "px";
+}
+
+noBtn.addEventListener("mouseenter", moveNoButton);
+noBtn.addEventListener("click", moveNoButton);
+noBtn.addEventListener("touchstart", moveNoButton);
+
+/* ===== FIREWORKS ===== */
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+let particles = [];
+
+function launchFireworks() {
+  for (let i = 0; i < 80; i++) {
+    particles.push({
+      x: canvas.width / 2,
+      y: canvas.height / 2,
+      vx: (Math.random() - 0.5) * 6,
+      vy: (Math.random() - 0.5) * 6,
+      life: 1,
+      color: `hsl(${Math.random() * 360},100%,60%)`
+    });
+  }
+}
+
+function animateFireworks() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life -= 0.02;
+    ctx.globalAlpha = p.life;
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x,p.y,4,4);
+  });
+  particles = particles.filter(p => p.life > 0);
+  requestAnimationFrame(animateFireworks);
+}
+animateFireworks();
+
+/* ===== YES CLICK ===== */
+document.getElementById("yes").addEventListener("click", () => {
+  const music = document.getElementById("music");
+  music.load();
+  music.play().catch(() => {});
+
+  document.getElementById("card").style.display = "none";
+  document.getElementById("success").style.display = "block";
+
+  setInterval(launchFireworks, 400);
+});
+</script>
+
+</body>
+</html>
